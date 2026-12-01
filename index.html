@@ -3,18 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FreeWave — Бесплатная музыка</title>
-  <meta name="description" content="Слушай и скачивай бесплатную музыку онлайн без регистрации.">
+  <title>Freesound — Мои плейлисты</title>
+  <meta name="description" content="Слушай любимые треки и плейлисты онлайн.">
   <style>
     :root {
       --bg: #0f0f12;
       --surface: #18181d;
-      --surface-hover: #222229;
+      --surface-hover: #23232b;
       --accent: #6366f1;
       --accent-hover: #818cf8;
       --text: #f4f4f5;
       --text-muted: #a1a1aa;
       --border: #27272f;
+      --danger: #ef4444;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -23,192 +24,159 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg);
       color: var(--text);
-      padding-bottom: 110px;
+      min-height: 100vh;
       line-height: 1.5;
     }
 
     .container {
       max-width: 820px;
       margin: 0 auto;
-      padding: 32px 20px;
+      padding: 24px 16px 48px;
     }
 
     header {
       display: flex;
-      flex-direction: column;
-      gap: 16px;
-      margin-bottom: 28px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
     }
 
     h1 {
-      font-size: 28px;
+      font-size: 26px;
       font-weight: 700;
       letter-spacing: -0.5px;
     }
 
-    .search-box {
-      width: 100%;
-      padding: 12px 16px;
+    .toggle-add-btn {
+      padding: 9px 14px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toggle-add-btn:hover { background: var(--accent-hover); }
+
+    /* Панель добавления плейлиста прямо на сайте */
+    .add-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
       background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .add-panel.open { display: flex; }
+
+    .add-panel input {
+      width: 100%;
+      padding: 11px 14px;
+      background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 10px;
       color: var(--text);
-      font-size: 15px;
+      font-size: 14px;
       outline: none;
-      transition: border-color 0.2s;
     }
 
-    .search-box:focus { border-color: var(--accent); }
+    .add-panel input:focus { border-color: var(--accent); }
 
-    .track-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .track-card {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 12px 14px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
-    }
-
-    .track-card:hover { background: var(--surface-hover); }
-    .track-card.active { border-color: var(--accent); background: #1c1c28; }
-
-    .cover {
-      width: 50px;
-      height: 50px;
-      border-radius: 8px;
-      background: #27272f;
-      object-fit: cover;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      color: var(--text-muted);
-    }
-
-    .track-info { flex: 1; min-width: 0; }
-
-    .track-title {
-      font-weight: 600;
-      font-size: 15px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .track-artist {
-      font-size: 13px;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .download-btn {
-      padding: 7px 12px;
-      background: transparent;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      color: var(--text-muted);
-      text-decoration: none;
-      font-size: 13px;
-      transition: all 0.15s;
-      flex-shrink: 0;
-    }
-
-    .download-btn:hover {
-      color: var(--text);
-      border-color: var(--accent);
-      background: var(--accent);
-    }
-
-    /* Нижний плеер */
-    .player {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(20, 20, 25, 0.95);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      padding: 14px 20px;
-    }
-
-    .player-inner {
-      max-width: 820px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .player-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .now-playing {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .now-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .now-artist { font-size: 12px; color: var(--text-muted); }
-
-    .controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .ctrl-btn {
-      background: var(--surface-hover);
-      border: none;
-      color: var(--text);
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      cursor: pointer;
-      font-size: 15px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.15s;
-    }
-
-    .ctrl-btn.play { background: var(--accent); width: 42px; height: 42px; }
-    .ctrl-btn.play:hover { background: var(--accent-hover); }
-    .ctrl-btn:hover { background: #30303b; }
-
-    .progress-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    .add-hint {
       font-size: 12px;
       color: var(--text-muted);
     }
 
-    input[type="range"] {
-      flex: 1;
-      accent-color: var(--accent);
+    .error-msg {
+      font-size: 13px;
+      color: var(--danger);
+      display: none;
+    }
+
+    .save-btn {
+      padding: 11px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
       cursor: pointer;
     }
 
-    .empty-state {
-      text-align: center;
+    /* Кнопки переключения плейлистов */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tab {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .tab:hover { background: var(--surface-hover); }
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .del-tab {
+      background: rgba(0, 0, 0, 0.25);
+      border: none;
+      color: #fff;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 12px;
+      line-height: 20px;
+      cursor: pointer;
+    }
+
+    /* Основной плеер с плейлистом */
+    .player-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      padding: 12px;
+    }
+
+    .current-name {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 10px;
       color: var(--text-muted);
-      padding: 40px 0;
+    }
+
+    iframe {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      display: block;
+      background: #111;
     }
   </style>
 </head>
@@ -216,177 +184,840 @@
 
   <div class="container">
     <header>
-      <h1>FreeWave Music</h1>
-      <input type="text" id="searchInput" class="search-box" placeholder="Поиск по названию или исполнителю...">
+      <h1>Freesound</h1>
+      <button id="toggleAddBtn" class="toggle-add-btn">+ Плейлист</button>
     </header>
 
-    <div id="trackList" class="track-list"></div>
-  </div>
+    <div id="addPanel" class="add-panel">
+      <input type="text" id="newTitle" placeholder="Название (например: Мой вайб)">
+      <input type="url" id="newUrl" placeholder="Ссылка https://soundcloud.com/...">
+      <div class="add-hint">
+        Нужна полная ссылка из Safari (начинается с <b>https://soundcloud.com/</b>, а не on.soundcloud.com).
+      </div>
+      <div id="errorMsg" class="error-msg"></div>
+      <button id="savePlaylistBtn" class="save-btn">Добавить на этот телефон</button>
+    </div>
 
-  <div class="player">
-    <div class="player-inner">
-      <div class="player-top">
-        <div class="now-playing">
-          <div id="nowTitle" class="now-title">Выберите трек</div>
-          <div id="nowArtist" class="now-artist">—</div>
-        </div>
-        <div class="controls">
-          <button id="prevBtn" class="ctrl-btn" title="Предыдущий">⏮</button>
-          <button id="playBtn" class="ctrl-btn play" title="Пуск / Пауза">▶</button>
-          <button id="nextBtn" class="ctrl-btn" title="Следующий">⏭</button>
-        </div>
-      </div>
-      <div class="progress-wrap">
-        <span id="currentTime">0:00</span>
-        <input type="range" id="progressBar" value="0" min="0" max="100" step="0.1">
-        <span id="duration">0:00</span>
-      </div>
+    <div id="tabs" class="tabs"></div>
+
+    <div class="player-card">
+      <div id="currentName" class="current-name"></div>
+      <div id="playerBox"></div>
     </div>
   </div>
 
-  <audio id="audio"></audio>
+  <script>
+    // ============================================================
+    // <!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Freesound — Мои плейлисты</title>
+  <meta name="description" content="Слушай любимые треки и плейлисты онлайн.">
+  <style>
+    :root {
+      --bg: #0f0f12;
+      --surface: #18181d;
+      --surface-hover: #23232b;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --border: #27272f;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .toggle-add-btn {
+      padding: 9px 14px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toggle-add-btn:hover { background: var(--accent-hover); }
+
+    /* Панель добавления плейлиста прямо на сайте */
+    .add-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .add-panel.open { display: flex; }
+
+    .add-panel input {
+      width: 100%;
+      padding: 11px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .add-panel input:focus { border-color: var(--accent); }
+
+    .add-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .error-msg {
+      font-size: 13px;
+      color: var(--danger);
+      display: none;
+    }
+
+    .save-btn {
+      padding: 11px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Кнопки переключения плейлистов */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tab {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .tab:hover { background: var(--surface-hover); }
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .del-tab {
+      background: rgba(0, 0, 0, 0.25);
+      border: none;
+      color: #fff;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 12px;
+      line-height: 20px;
+      cursor: pointer;
+    }
+
+    /* Основной плеер с плейлистом */
+    .player-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      padding: 12px;
+    }
+
+    .current-name {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: var(--text-muted);
+    }
+
+    iframe {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      display: block;
+      background: #111;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Freesound</h1>
+      <button id="toggleAddBtn" class="toggle-add-btn">+ Плейлист</button>
+    </header>
+
+    <div id="addPanel" class="add-panel">
+      <input type="text" id="newTitle" placeholder="Название (например: Мой вайб)">
+      <input type="url" id="newUrl" placeholder="Ссылка https://soundcloud.com/...">
+      <div class="add-hint">
+        Нужна полная ссылка из Safari (начинается с <b>https://<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Freesound — Мои плейлисты</title>
+  <meta name="description" content="Слушай любимые треки и плейлисты онлайн.">
+  <style>
+    :root {
+      --bg: #0f0f12;
+      --surface: #18181d;
+      --surface-hover: #23232b;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --border: #27272f;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .toggle-add-btn {
+      padding: 9px 14px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toggle-add-btn:hover { background: var(--accent-hover); }
+
+    /* Панель добавления плейлиста прямо на сайте */
+    .add-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .add-panel.open { display: flex; }
+
+    .add-panel input {
+      width: 100%;
+      padding: 11px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .add-panel input:focus { border-color: var(--accent); }
+
+    .add-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .error-msg {
+      font-size: 13px;
+      color: var(--danger);
+      display: none;
+    }
+
+    .save-btn {
+      padding: 11px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Кнопки переключения плейлистов */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tab {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .tab:hover { background: var(--surface-hover); }
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .del-tab {
+      background: rgba(0, 0, 0, 0.25);
+      border: none;
+      color: #fff;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 12px;
+      line-height: 20px;
+      cursor: pointer;
+    }
+
+    /* Основной плеер с плейлистом */
+    .player-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      padding: 12px;
+    }
+
+    .current-name {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: var(--text-muted);
+    }
+
+    iframe {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      display: block;
+      background: #111;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Freesound</h1>
+      <button id="toggleAddBtn" class="toggle-add-btn">+ Плейлист</button>
+    </header>
+
+    <div id="addPanel" class="add-panel">
+      <input type="text" id="newTitle" placeholder="Название (например: Мой вайб)">
+      <input type="url" id="newUrl" placeholder="Ссылка https://soundcloud.com/...">
+      <div class="add-hint">
+        Нужна полная ссылка из Safari (начинается с <b>https://soundcloud.com/</b>, а не on.soundcloud.com).
+      </div>
+      <div id="errorMsg" class="error-msg"></div>
+      <button id="savePlaylistBtn" class="save-btn">Добавить на этот телефон</button>
+    </div>
+
+    <div id="tabs" class="tabs"></div>
+
+    <div class="player-card">
+      <div id="currentName" class="current-name"></div>
+      <div id="playerBox"></div>
+    </div>
+  </div>
 
   <script>
-    // ==========================================
-    // СПИСОК ТРЕКОВ — ДОБАВЛЯЙ НОВЫЕ СЮДА
-    // ==========================================
-    const tracks = [
+    // ============================================================
+    // СЮДА ВСТАВЬ ССЫЛКУ НА СВОЙ ПЛЕЙЛИСТ (увидят ВСЕ на сайте)
+    // ============================================================
+    const defaultPlaylists = [
       {
-        title: "Night Drive",
-        artist: "Lo-Fi Beats",
-        src: "music/night-drive.mp3",
-        cover: "covers/night-drive.jpg" // можно оставить пустым ""
-      },
-      {
-        title: "Midnight Phonk",
-        artist: "Underground Lab",
-        src: "music/midnight-phonk.mp3",
-        cover: ""
+        title: "Мой плейлист",
+        url: "https://soundcloud.com/soundcloud/sets/trending-music-all"
       }
+      // Чтобы добавить второй плейлист, поставь запятую выше и скопируй блок:
+      // ,{
+      //   title: "Второй плейлист",
+      //   url: "https://soundcloud.com/твой-ник/sets/название-плейлиста"
+      // }
     ];
 
-    const audio = document.getElementById("audio");
-    const trackListEl = document.getElementById("trackList");
-    const searchInput = document.getElementById("searchInput");
-    const playBtn = document.getElementById("playBtn");
-    const prevBtn = document.getElementById("prevBtn");
-    const nextBtn = document.getElementById("nextBtn");
-    const progressBar = document.getElementById("progressBar");
-    const currentTimeEl = document.getElementById("currentTime");
-    const durationEl = document.getElementById("duration");
-    const nowTitle = document.getElementById("nowTitle");
-    const nowArtist = document.getElementById("nowArtist");
+    const STORAGE_KEY = "freesound_custom_playlists";
+    const tabsEl = document.getElementById("tabs");
+    const playerBox = document.getElementById("playerBox");
+    const currentNameEl = document.getElementById("currentName");
+    const addPanel = document.getElementById("addPanel");
+    const toggleAddBtn = document.getElementById("toggleAddBtn");
+    const newTitleInput = document.getElementById("newTitle");
+    const newUrlInput = document.getElementById("newUrl");
+    const errorMsg = document.getElementById("errorMsg");
+    const savePlaylistBtn = document.getElementById("savePlaylistBtn");
 
-    let currentIndex = -1;
-
-    function formatTime(sec) {
-      if (isNaN(sec)) return "0:00";
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60).toString().padStart(2, "0");
-      return `${m}:${s}`;
+    function loadCustom() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
     }
 
-    function renderTracks(filter = "") {
-      trackListEl.innerHTML = "";
-      const query = filter.toLowerCase();
+    function saveCustom(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch {}
+    }
 
-      const filtered = tracks
-        .map((track, index) => ({ ...track, originalIndex: index }))
-        .filter(t =>
-          t.title.toLowerCase().includes(query) ||
-          t.artist.toLowerCase().includes(query)
-        );
+    let customPlaylists = loadCustom();
+    let activeIndex = 0;
 
-      if (filtered.length === 0) {
-        trackListEl.innerHTML = `<div class="empty-state">Ничего не найдено</div>`;
-        return;
-      }
+    function getAllPlaylists() {
+      return [
+        ...defaultPlaylists.map(p => ({ ...p, custom: false })),
+        ...customPlaylists.map(p => ({ ...p, custom: true }))
+      ];
+    }
 
-      filtered.forEach(track => {
-        const card = document.createElement("div");
-        card.className = "track-card" + (track.originalIndex === currentIndex ? " active" : "");
+    function render() {
+      const all = getAllPlaylists();
+      if (activeIndex >= all.length) activeIndex = 0;
 
-        const coverHtml = track.cover
-          ? `<img src="${track.cover}" alt="" class="cover" onerror="this.outerHTML='<div class=cover>♪</div>'">`
-          : `<div class="cover">♪</div>`;
+      tabsEl.innerHTML = "";
+      all.forEach((item, index) => {
+        const btn = document.createElement("button");
+        btn.className = "tab" + (index === activeIndex ? " active" : "");
 
-        card.innerHTML = `
-          ${coverHtml}
-          <div class="track-info">
-            <div class="track-title">${track.title}</div>
-            <div class="track-artist">${track.artist}</div>
-          </div>
-          <a href="${track.src}" download class="download-btn" onclick="event.stopPropagation()">Скачать</a>
-        `;
+        const label = document.createElement("span");
+        label.textContent = item.title;
+        btn.appendChild(label);
 
-        card.addEventListener("click", () => {
-          if (currentIndex === track.originalIndex) {
-            togglePlay();
-          } else {
-            loadAndPlay(track.originalIndex);
-          }
+        if (item.custom) {
+          const del = document.createElement("span");
+          del.className = "del-tab";
+          del.textContent = "×";
+          del.title = "Удалить";
+          del.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const customIdx = index - defaultPlaylists.length;
+            customPlaylists.splice(customIdx, 1);
+            saveCustom(customPlaylists);
+            if (activeIndex >= getAllPlaylists().length) activeIndex = 0;
+            render();
+          });
+          btn.appendChild(del);
+        }
+
+        btn.addEventListener("click", () => {
+          activeIndex = index;
+          render();
         });
 
-        trackListEl.appendChild(card);
+        tabsEl.appendChild(btn);
       });
+
+      const current = all[activeIndex];
+      if (!current) return;
+
+      currentNameEl.textContent = current.title;
+      const isPlaylist = current.url.includes("/sets/");
+      const height = isPlaylist ? 520 : 180;
+      const embedUrl =
+        "https://w.soundcloud.com/player/?url=" +
+        encodeURIComponent(current.url) +
+        "&color=%236366f1&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false";
+
+      playerBox.innerHTML = `<iframe height="${height}" allow="autoplay" src="${embedUrl}"></iframe>`;
     }
 
-    function loadAndPlay(index) {
-      currentIndex = index;
-      const track = tracks[index];
-      audio.src = track.src;
-      nowTitle.textContent = track.title;
-      nowArtist.textContent = track.artist;
-      audio.play().catch(() => {
-        nowArtist.textContent = "Файл не найден — проверь папку music/";
-      });
-      playBtn.textContent = "⏸";
-      renderTracks(searchInput.value);
-    }
+    toggleAddBtn.addEventListener("click", () => {
+      addPanel.classList.toggle("open");
+      errorMsg.style.display = "none";
+    });
 
-    function togglePlay() {
-      if (currentIndex === -1 && tracks.length > 0) {
-        loadAndPlay(0);
+    savePlaylistBtn.addEventListener("click", () => {
+      const title = newTitleInput.value.trim() || "Новый плейлист";
+      const url = newUrlInput.value.trim();
+
+      if (!url.startsWith("https://soundcloud.com/") && !url.startsWith("http://soundcloud.com/")) {
+        errorMsg.textContent = url.includes("on.soundcloud.com")
+          ? "Это короткая ссылка. Открой её в Safari и скопируй длинный адрес, который начинается с https://soundcloud.com/"
+          : "Вставь полную ссылку с soundcloud.com";
+        errorMsg.style.display = "block";
         return;
       }
-      if (audio.paused) {
-        audio.play();
-        playBtn.textContent = "⏸";
-      } else {
-        audio.pause();
-        playBtn.textContent = "▶";
+
+      errorMsg.style.display = "none";
+      customPlaylists.push({ title, url });
+      saveCustom(customPlaylists);
+      activeIndex = getAllPlaylists().length - 1;
+      newTitleInput.value = "";
+      newUrlInput.value = "";
+      addPanel.classList.remove("open");
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
+soundcloud.com/</b>, а не on.soundcloud.com).
+      </div>
+      <div id="errorMsg" class="error-msg"></div>
+      <button id="savePlaylistBtn" class="save-btn">Добавить на этот телефон</button>
+    </div>
+
+    <div id="tabs" class="tabs"></div>
+
+    <div class="player-card">
+      <div id="currentName" class="current-name"></div>
+      <div id="playerBox"></div>
+    </div>
+  </div>
+
+  <script>
+    // ============================================================
+    // СЮДА ВСТАВЬ ССЫЛКУ НА СВОЙ ПЛЕЙЛИСТ (увидят ВСЕ на сайте)
+    // ============================================================
+    const defaultPlaylists = [
+      {
+        title: "Мой плейлист",
+        url: "https://soundcloud.com/soundcloud/sets/trending-music-all"
+      }
+      // Чтобы добавить второй плейлист, поставь запятую выше и скопируй блок:
+      // ,{
+      //   title: "Второй плейлист",
+      //   url: "https://soundcloud.com/твой-ник/sets/название-плейлиста"
+      // }
+    ];
+
+    const STORAGE_KEY = "freesound_custom_playlists";
+    const tabsEl = document.getElementById("tabs");
+    const playerBox = document.getElementById("playerBox");
+    const currentNameEl = document.getElementById("currentName");
+    const addPanel = document.getElementById("addPanel");
+    const toggleAddBtn = document.getElementById("toggleAddBtn");
+    const newTitleInput = document.getElementById("newTitle");
+    const newUrlInput = document.getElementById("newUrl");
+    const errorMsg = document.getElementById("errorMsg");
+    const savePlaylistBtn = document.getElementById("savePlaylistBtn");
+
+    function loadCustom() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
       }
     }
 
-    playBtn.addEventListener("click", togglePlay);
-    prevBtn.addEventListener("click", () => {
-      if (tracks.length === 0) return;
-      const prev = (currentIndex - 1 + tracks.length) % tracks.length;
-      loadAndPlay(prev);
+    function saveCustom(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch {}
+    }
+
+    let customPlaylists = loadCustom();
+    let activeIndex = 0;
+
+    function getAllPlaylists() {
+      return [
+        ...defaultPlaylists.map(p => ({ ...p, custom: false })),
+        ...customPlaylists.map(p => ({ ...p, custom: true }))
+      ];
+    }
+
+    function render() {
+      const all = getAllPlaylists();
+      if (activeIndex >= all.length) activeIndex = 0;
+
+      tabsEl.innerHTML = "";
+      all.forEach((item, index) => {
+        const btn = document.createElement("button");
+        btn.className = "tab" + (index === activeIndex ? " active" : "");
+
+        const label = document.createElement("span");
+        label.textContent = item.title;
+        btn.appendChild(label);
+
+        if (item.custom) {
+          const del = document.createElement("span");
+          del.className = "del-tab";
+          del.textContent = "×";
+          del.title = "Удалить";
+          del.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const customIdx = index - defaultPlaylists.length;
+            customPlaylists.splice(customIdx, 1);
+            saveCustom(customPlaylists);
+            if (activeIndex >= getAllPlaylists().length) activeIndex = 0;
+            render();
+          });
+          btn.appendChild(del);
+        }
+
+        btn.addEventListener("click", () => {
+          activeIndex = index;
+          render();
+        });
+
+        tabsEl.appendChild(btn);
+      });
+
+      const current = all[activeIndex];
+      if (!current) return;
+
+      currentNameEl.textContent = current.title;
+      const isPlaylist = current.url.includes("/sets/");
+      const height = isPlaylist ? 520 : 180;
+      const embedUrl =
+        "https://w.soundcloud.com/player/?url=" +
+        encodeURIComponent(current.url) +
+        "&color=%236366f1&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false";
+
+      playerBox.innerHTML = `<iframe height="${height}" allow="autoplay" src="${embedUrl}"></iframe>`;
+    }
+
+    toggleAddBtn.addEventListener("click", () => {
+      addPanel.classList.toggle("open");
+      errorMsg.style.display = "none";
     });
-    nextBtn.addEventListener("click", () => {
-      if (tracks.length === 0) return;
-      const next = (currentIndex + 1) % tracks.length;
-      loadAndPlay(next);
+
+    savePlaylistBtn.addEventListener("click", () => {
+      const title = newTitleInput.value.trim() || "Новый плейлист";
+      const url = newUrlInput.value.trim();
+
+      if (!url.startsWith("https://soundcloud.com/") && !url.startsWith("http://soundcloud.com/")) {
+        errorMsg.textContent = url.includes("on.soundcloud.com")
+          ? "Это короткая ссылка. Открой её в Safari и скопируй длинный адрес, который начинается с https://soundcloud.com/"
+          : "Вставь полную ссылку с soundcloud.com";
+        errorMsg.style.display = "block";
+        return;
+      }
+
+      errorMsg.style.display = "none";
+      customPlaylists.push({ title, url });
+      saveCustom(customPlaylists);
+      activeIndex = getAllPlaylists().length - 1;
+      newTitleInput.value = "";
+      newUrlInput.value = "";
+      addPanel.classList.remove("open");
+      render();
     });
 
-    audio.addEventListener("timeupdate", () => {
-      if (!audio.duration) return;
-      progressBar.value = (audio.currentTime / audio.duration) * 100;
-      currentTimeEl.textContent = formatTime(audio.currentTime);
-      durationEl.textContent = formatTime(audio.duration);
+    render();
+  </script>
+</body>
+</html>
+
+    // ============================================================
+    const defaultPlaylists = [
+      {
+        title: "Мой плейлист",
+        url: "https://soundcloud.com/soundcloud/sets/trending-music-all"
+      }
+      // Чтобы добавить второй плейлист, поставь запятую выше и скопируй блок:
+      // ,{
+      //   title: "Второй плейлист",
+      //   url: "https://soundcloud.com/твой-ник/sets/название-плейлиста"
+      // }
+    ];
+
+    const STORAGE_KEY = "freesound_custom_playlists";
+    const tabsEl = document.getElementById("tabs");
+    const playerBox = document.getElementById("playerBox");
+    const currentNameEl = document.getElementById("currentName");
+    const addPanel = document.getElementById("addPanel");
+    const toggleAddBtn = document.getElementById("toggleAddBtn");
+    const newTitleInput = document.getElementById("newTitle");
+    const newUrlInput = document.getElementById("newUrl");
+    const errorMsg = document.getElementById("errorMsg");
+    const savePlaylistBtn = document.getElementById("savePlaylistBtn");
+
+    function loadCustom() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCustom(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch {}
+    }
+
+    let customPlaylists = loadCustom();
+    let activeIndex = 0;
+
+    function getAllPlaylists() {
+      return [
+        ...defaultPlaylists.map(p => ({ ...p, custom: false })),
+        ...customPlaylists.map(p => ({ ...p, custom: true }))
+      ];
+    }
+
+    function render() {
+      const all = getAllPlaylists();
+      if (activeIndex >= all.length) activeIndex = 0;
+
+      tabsEl.innerHTML = "";
+      all.forEach((item, index) => {
+        const btn = document.createElement("button");
+        btn.className = "tab" + (index === activeIndex ? " active" : "");
+
+        const label = document.createElement("span");
+        label.textContent = item.title;
+        btn.appendChild(label);
+
+        if (item.custom) {
+          const del = document.createElement("span");
+          del.className = "del-tab";
+          del.textContent = "×";
+          del.title = "Удалить";
+          del.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const customIdx = index - defaultPlaylists.length;
+            customPlaylists.splice(customIdx, 1);
+            saveCustom(customPlaylists);
+            if (activeIndex >= getAllPlaylists().length) activeIndex = 0;
+            render();
+          });
+          btn.appendChild(del);
+        }
+
+        btn.addEventListener("click", () => {
+          activeIndex = index;
+          render();
+        });
+
+        tabsEl.appendChild(btn);
+      });
+
+      const current = all[activeIndex];
+      if (!current) return;
+
+      currentNameEl.textContent = current.title;
+      const isPlaylist = current.url.includes("/sets/");
+      const height = isPlaylist ? 520 : 180;
+      const embedUrl =
+        "https://w.soundcloud.com/player/?url=" +
+        encodeURIComponent(current.url) +
+        "&color=%236366f1&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false";
+
+      playerBox.innerHTML = `<iframe height="${height}" allow="autoplay" src="${embedUrl}"></iframe>`;
+    }
+
+    toggleAddBtn.addEventListener("click", () => {
+      addPanel.classList.toggle("open");
+      errorMsg.style.display = "none";
     });
 
-    audio.addEventListener("ended", () => nextBtn.click());
+    savePlaylistBtn.addEventListener("click", () => {
+      const title = newTitleInput.value.trim() || "Новый плейлист";
+      const url = newUrlInput.value.trim();
 
-    progressBar.addEventListener("input", () => {
-      if (!audio.duration) return;
-      audio.currentTime = (progressBar.value / 100) * audio.duration;
+      if (!url.startsWith("https://soundcloud.com/") && !url.startsWith("http://soundcloud.com/")) {
+        errorMsg.textContent = url.includes("on.soundcloud.com")
+          ? "Это короткая ссылка. Открой её в Safari и скопируй длинный адрес, который начинается с https://soundcloud.com/"
+          : "Вставь полную ссылку с soundcloud.com";
+        errorMsg.style.display = "block";
+        return;
+      }
+
+      errorMsg.style.display = "none";
+      customPlaylists.push({ title, url });
+      saveCustom(customPlaylists);
+      activeIndex = getAllPlaylists().length - 1;
+      newTitleInput.value = "";
+      newUrlInput.value = "";
+      addPanel.classList.remove("open");
+      render();
     });
 
-    searchInput.addEventListener("input", (e) => renderTracks(e.target.value));
-
-    renderTracks();
+    render();
   </script>
 </body>
 </html>
